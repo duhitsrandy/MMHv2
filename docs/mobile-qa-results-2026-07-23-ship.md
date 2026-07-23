@@ -6,7 +6,7 @@
 **Ship packet:** [mobile-ios-1.0-ship-packet.md](mobile-ios-1.0-ship-packet.md)  
 **Prior:** [mobile-qa-results-2026-06-13.md](mobile-qa-results-2026-06-13.md) (builds 28–29)
 
-**Build under test:** _fill after EAS/TestFlight_  
+**Build under test:** **30** · [EAS](https://expo.dev/accounts/duhitsrandy/projects/meet-me-halfway/builds/82fe5c5f-64d5-4e93-9b89-43e60c3a010b) · [TestFlight](https://appstoreconnect.apple.com/apps/6772851211/testflight/ios)  
 **Device:** physical iPhone · TestFlight  
 
 ---

@@ -19,8 +19,10 @@ Use when **P0** and **TestFlight** checklists are complete. Focus: App Store Con
 
 ## App Store Connect — listing
 
-- [ ] App name and subtitle reflect actual function (not generic “maps app”)
-- [ ] Description matches **today’s** features only
+Ready-to-paste copy lives in [mobile-ios-1.0-ship-packet.md](mobile-ios-1.0-ship-packet.md) §5.
+
+- [ ] App name and subtitle reflect actual function (not generic “maps app”) — use ship packet
+- [ ] Description matches **today’s** features only — use ship packet
 - [ ] Keywords — no competitor impersonation
 - [ ] Category appropriate (Navigation / Lifestyle / Utilities — pick honestly)
 - [ ] Support URL works (`support@meetmehalfway.co` / site support page)
@@ -45,13 +47,13 @@ Use when **P0** and **TestFlight** checklists are complete. Focus: App Store Con
 
 ## App Privacy (Connect)
 
-Complete using the SDK inventory in [P0 doc § App Privacy](mobile-ios-p0-blockers.md).
+Complete using the SDK inventory in [P0 doc § App Privacy](mobile-ios-p0-blockers.md) and the filled table in [mobile-ios-1.0-ship-packet.md](mobile-ios-1.0-ship-packet.md).
 
-- [ ] Every integrated SDK accounted for (Clerk, Supabase, Stripe, maps, server-side APIs)
-- [ ] Contact Info, Location, Identifiers, Purchases answered accurately
-- [ ] Usage Data / Diagnostics only if analytics or crash SDKs are in the **mobile** build
-- [ ] User Content / saved data classified per Apple definitions
-- [ ] “Tracking” and “linked to user” answered honestly
+- [x] Every integrated SDK accounted for (Clerk, Supabase, Stripe, maps, server-side APIs) — inventory in ship packet / P0
+- [ ] Contact Info, Location, Identifiers, Purchases answered accurately _(paste into Connect)_
+- [x] Usage Data / Diagnostics only if analytics or crash SDKs are in the **mobile** build — **neither in 1.0 mobile**
+- [ ] User Content / saved data classified per Apple definitions _(Connect)_
+- [ ] “Tracking” and “linked to user” answered honestly _(Connect)_
 - [ ] Re-verify labels after adding PostHog or Sentry to mobile
 
 ---
@@ -74,6 +76,8 @@ Complete using the SDK inventory in [P0 doc § App Privacy](mobile-ios-p0-blocke
 - [ ] No MFA, no pending email verification
 
 ### Review notes template
+
+**Canonical paste-ready notes (with billing + attribution):** [mobile-ios-1.0-ship-packet.md](mobile-ios-1.0-ship-packet.md) §4.
 
 Paste into App Store Connect → **App Review Information**. Adjust bracketed fields.
 

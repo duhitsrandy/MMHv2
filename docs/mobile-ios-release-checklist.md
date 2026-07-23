@@ -14,7 +14,7 @@ Entry point for shipping **Meet Me Halfway** on iOS. The work is split into **th
 | **2. TestFlight readiness** | [mobile-ios-testflight-readiness.md](mobile-ios-testflight-readiness.md) | EAS production build + physical iPhone validation |
 | **3. App Store submission** | [mobile-ios-app-store-submission.md](mobile-ios-app-store-submission.md) | Metadata, App Privacy labels, screenshots, review notes, submit |
 
-**Supporting docs:** [mobile-ios-runbook.md](mobile-ios-runbook.md) · [mobile-qa-checklist.md](mobile-qa-checklist.md) · [mobile-qa-results-2026-05-24.md](mobile-qa-results-2026-05-24.md) · [mobile-gap-audit.md](mobile-gap-audit.md)
+**Supporting docs:** [mobile-ios-runbook.md](mobile-ios-runbook.md) · [mobile-qa-checklist.md](mobile-qa-checklist.md) · [mobile-ios-1.0-ship-packet.md](mobile-ios-1.0-ship-packet.md) · [mobile-qa-results-2026-07-23-ship.md](mobile-qa-results-2026-07-23-ship.md) · [mobile-qa-results-2026-05-24.md](mobile-qa-results-2026-05-24.md) · [mobile-gap-audit.md](mobile-gap-audit.md)
 
 ---
 

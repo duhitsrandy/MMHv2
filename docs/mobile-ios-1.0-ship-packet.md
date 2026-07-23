@@ -44,9 +44,12 @@ Record build number / EAS URL here when done:
 
 | Field | Value |
 |-------|-------|
-| Build number | _TBD_ |
-| EAS build URL | _TBD_ |
-| TestFlight processing | _TBD_ |
+| Build number | **30** |
+| EAS build | https://expo.dev/accounts/duhitsrandy/projects/meet-me-halfway/builds/82fe5c5f-64d5-4e93-9b89-43e60c3a010b |
+| IPA | https://expo.dev/artifacts/eas/X-HA8NeNPYrmyx3a1AUDQEnT0dKTz41zNuXM4iFbkqI.ipa |
+| EAS submission | https://expo.dev/accounts/duhitsrandy/projects/meet-me-halfway/submissions/889c3121-6756-4e27-abe1-f7dd59b3000c |
+| TestFlight | https://appstoreconnect.apple.com/apps/6772851211/testflight/ios |
+| TestFlight processing | Scheduled 2026-07-23 — confirm build **30** appears in TestFlight, then install on device |
 
 ---
 
