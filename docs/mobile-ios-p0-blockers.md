@@ -55,8 +55,8 @@ Execute this checklist **before** App Store submission. Do not submit with sign-
 
 - [x] Only **When In Use** location declared (remove `NSLocationAlwaysAndWhenInUseUsageDescription` if unused)
 - [x] Purpose string is specific, e.g. *“Meet Me Halfway uses your location to fill your starting point and calculate nearby meeting options.”*
-- [ ] Manual address entry works when location is **denied**
-- [ ] No background location plist strings unless you ship background tracking
+- [x] Manual address entry works when location is **denied** (code: MapTabScreen early-return; verify on device in ship QA)
+- [x] No background location plist strings unless you ship background tracking
 
 **File:** `MeetMeHalfwayMobile/app.config.ts`
 
@@ -97,12 +97,12 @@ Re-check **Guideline 3.1.1** at submission time. Lowest-friction approach for MM
 | No tappable external pricing URL unless using a **clearly compliant** external-purchase flow (verify current Apple policy first) | ☑ |
 | No misleading **Buy** / **View Plans** CTAs on iOS | ☑ |
 | Upgrade copy is informational only — avoid steering reviewers to off-app purchase | ☑ |
-| **Pro demo account** so reviewer never needs to test payment | ☐ |
-| Existing subscriber **Manage Subscription** behavior documented in review notes; portal only if compliant for your setup | ☐ |
+| **Pro demo account** so reviewer never needs to test payment | ☐ _(create — see [ship packet](mobile-ios-1.0-ship-packet.md))_ |
+| Existing subscriber **Manage Subscription** behavior documented in review notes; portal only if compliant for your setup | ☐ _(paste notes from ship packet)_ |
 
 **In-app copy (safer than naming a URL):**
 
-> Upgrade limitations are explained without aggressive purchase CTAs. Multiplatform accounts may already have access from outside the iOS app.
+> Some plan limits apply on this device. Multiplatform accounts may already include higher access from outside the iOS app.
 
 **Code:** `MeetMeHalfwayMobile/src/lib/billingPolicy.ts` — `canShowUpgradeUI` is `false` on iOS.
 
@@ -130,15 +130,15 @@ Apple requires accurate App Privacy answers for **your code and integrated third
 
 | SDK / service | Data collected | Linked to user? | Tracking? | Analytics? | App functionality? | Third-party sharing? | Notes |
 |---------------|----------------|---------------|-----------|------------|----------------------|----------------------|-------|
-| Clerk | Email, auth identifiers | ☐ | ☐ | ☐ | ☐ | ☐ | |
-| Supabase | Saved locations/searches, profile | ☐ | ☐ | ☐ | ☐ | ☐ | |
-| Stripe RN | Payment metadata if portal used | ☐ | ☐ | ☐ | ☐ | ☐ | Bundled on iOS; no new checkout UI |
-| `react-native-maps` | Map display | ☐ | ☐ | ☐ | ☐ | ☐ | |
-| Geocoding/routing APIs (server) | Addresses, coordinates | ☐ | ☐ | ☐ | ☐ | ☐ | Via your API |
-| POI APIs (server) | Location queries | ☐ | ☐ | ☐ | ☐ | ☐ | |
-| PostHog | — | ☐ | ☐ | ☐ | ☐ | ☐ | **Not on mobile yet** |
-| Sentry | — | ☐ | ☐ | ☐ | ☐ | ☐ | **Not on mobile yet** |
-| Expo modules | Device/OS as applicable | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| Clerk | Email, auth identifiers | Yes | No | No | Yes | Per Clerk | Auth |
+| Supabase | Saved locations/searches, profile | Yes | No | No | Yes | Per Supabase | Cloud sync |
+| Stripe RN | Payment metadata if portal used | Yes if signed in | No | No | Yes | Per Stripe | Bundled on iOS; no new checkout UI |
+| `react-native-maps` | Map display | May if signed in | No | No | Yes | Apple/Google maps | |
+| Geocoding/routing APIs (server) | Addresses, coordinates | Yes if signed in | No | No | Yes | Via our API | |
+| POI APIs (server) | Location queries | Yes if signed in | No | No | Yes | Via our API | |
+| PostHog | — | — | — | — | — | — | **Not on mobile yet** |
+| Sentry | — | — | — | — | — | — | **Not on mobile yet** |
+| Expo modules | Device/OS as applicable | No (typical) | No | No | Yes | Expo | |
 
 **Likely label categories for MMH:**
 
@@ -152,8 +152,8 @@ Apple requires accurate App Privacy answers for **your code and integrated third
 | Diagnostics | Only if crash reporting enabled |
 | User Content | Saved locations / searches (classify per Apple definitions) |
 
-- [ ] Inventory completed
-- [ ] App Store Connect **App Privacy** labels match inventory
+- [x] Inventory completed (see also [ship packet](mobile-ios-1.0-ship-packet.md))
+- [ ] App Store Connect **App Privacy** labels match inventory _(human in Connect)_
 - [ ] Labels updated if you add PostHog/Sentry to mobile later
 
 ---
