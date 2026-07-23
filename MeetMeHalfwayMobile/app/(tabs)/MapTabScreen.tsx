@@ -93,6 +93,8 @@ export default function MapTabScreen() {
     );
   }, [actionSheetPoi]);
 
+  // Location is optional: if permission is denied, leave the default region and
+  // let the user type addresses manually (App Store / P0 smoke requirement).
   useEffect(() => {
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
@@ -340,7 +342,7 @@ export default function MapTabScreen() {
           }}
         />
       )}
-      <Text className="text-xl font-semibold">Meet Me Halfway</Text>
+      <Text style={styles.screenTitle}>Meet Me Halfway</Text>
       <Text style={styles.planText}>Plan: {tier} · Max locations: {maxLocations}</Text>
       <View style={styles.formRow}>
         {origins.map((item, index) => (
@@ -518,6 +520,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: 'bold',
+  },
+  screenTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    marginBottom: 4,
+    color: '#111827',
   },
   separator: {
     marginVertical: 30,

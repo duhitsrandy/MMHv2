@@ -6,6 +6,9 @@ import { Platform } from "react-native";
  */
 export const canShowUpgradeUI = Platform.OS !== "ios";
 
-/** Plain text only — no Linking.openURL to pricing (3.1.1 safe). */
+/**
+ * Plain text only — no Linking.openURL to pricing (3.1.1 safe).
+ * Informational multiplatform note; do not phrase as a buy / upgrade CTA.
+ */
 export const IOS_UPGRADE_NOTICE =
-  "Upgrade plans on the web at meetmehalfway.co";
+  "Some plan limits apply on this device. Multiplatform accounts may already include higher access from outside the iOS app.";

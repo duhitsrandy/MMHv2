@@ -14,7 +14,10 @@ These documents describe what is deployed and how to operate it today.
 | [api-docs.md](api-docs.md) | API endpoints, clients, geo provider matrix |
 | [mobile-ios-runbook.md](mobile-ios-runbook.md) | Local Expo iOS development (start here for mobile) |
 | [mobile-ios-release-checklist.md](mobile-ios-release-checklist.md) | iOS release hub → [P0](mobile-ios-p0-blockers.md) · [TestFlight](mobile-ios-testflight-readiness.md) · [Submission](mobile-ios-app-store-submission.md) |
+| [mobile-ios-1.0-ship-packet.md](mobile-ios-1.0-ship-packet.md) | **1.0 feature-freeze ship packet** (build, QA, review notes, Connect copy) |
 | [mobile-qa-checklist.md](mobile-qa-checklist.md) | Manual QA before release |
+| [mobile-qa-results-2026-07-23-ship.md](mobile-qa-results-2026-07-23-ship.md) | 1.0 ship QA results template |
+| [mobile-ios-1.0-post-ship-backlog.md](mobile-ios-1.0-post-ship-backlog.md) | Post-approval tweaks only |
 | [SENTRY_VERCEL.md](SENTRY_VERCEL.md) | Sentry + Vercel for the Next.js web app |
 | [MONITORING.md](MONITORING.md) | PostHog, Sentry, uptime, alerting |
 | [SUBSCRIPTION_BILLING.md](SUBSCRIPTION_BILLING.md) | Stripe tiers and billing |

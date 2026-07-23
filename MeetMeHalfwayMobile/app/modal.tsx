@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 
 import { Text, View } from '@/components/Themed';
 import {
+  MAP_DATA_ATTRIBUTION,
   PRIVACY_POLICY_URL,
   SUPPORT_EMAIL,
   TERMS_URL,
@@ -50,6 +51,8 @@ export default function AboutModalScreen() {
         </TouchableOpacity>
       </View>
 
+      <Text style={styles.attribution}>{MAP_DATA_ATTRIBUTION}</Text>
+
       {isSignedIn ? (
         <TouchableOpacity
           style={styles.deleteLink}
@@ -59,7 +62,8 @@ export default function AboutModalScreen() {
         </TouchableOpacity>
       ) : null}
 
-      <StatusBar style={Platform.OS === 'ios' ? 'light' : 'auto'} />
+      {/* Light UI lock: dark status-bar content on light background */}
+      <StatusBar style={Platform.OS === 'ios' ? 'dark' : 'auto'} />
     </View>
   );
 }
@@ -102,6 +106,15 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#2563eb',
     fontWeight: '600',
+  },
+  attribution: {
+    width: '100%',
+    maxWidth: 320,
+    fontSize: 12,
+    lineHeight: 18,
+    color: '#9ca3af',
+    textAlign: 'center',
+    marginBottom: 8,
   },
   deleteLink: {
     marginTop: 8,

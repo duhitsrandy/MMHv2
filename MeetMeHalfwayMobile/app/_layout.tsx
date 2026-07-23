@@ -1,5 +1,5 @@
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -8,7 +8,6 @@ import { ActivityIndicator, SafeAreaView, StyleSheet, Text, View } from 'react-n
 
 import { FatalStartupErrorScreen } from '@/src/components/FatalStartupErrorScreen';
 import { StripeWrapper } from '@/src/components/StripeWrapper';
-import { useColorScheme } from '@/components/useColorScheme';
 import { ClerkActiveContext } from '@/src/auth';
 import {
   captureFatalStartupError,
@@ -192,10 +191,9 @@ export default function RootLayout() {
 }
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
-
+  // Light-mode lock for App Store 1.0 (ISSUE-1 contrast). Revisit when theme ships.
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={DefaultTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="sign-in" options={{ title: 'Sign In', headerRight: () => null }} />
