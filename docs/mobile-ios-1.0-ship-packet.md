@@ -49,7 +49,7 @@ Record build number / EAS URL here when done:
 | IPA | https://expo.dev/artifacts/eas/MU9ULA5RBjl4fNvK7MzIkqqvQ0hb76wq0Asz6IzO_8o.ipa |
 | EAS submission | https://expo.dev/accounts/duhitsrandy/projects/meet-me-halfway/submissions/7b795a83-6cb0-4963-823a-eed0cf69d226 |
 | TestFlight | https://appstoreconnect.apple.com/apps/6772851211/testflight/ios |
-| TestFlight processing | **WAITING** — submission `IN_QUEUE` as of 2026-07-29; confirm build **31** appears before device QA |
+| TestFlight processing | **Uploaded to ASC** (submission FINISHED 2026-07-29) — wait for Apple processing email, then install build **31** |
 
 ---
 
