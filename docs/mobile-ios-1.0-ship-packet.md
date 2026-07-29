@@ -44,12 +44,12 @@ Record build number / EAS URL here when done:
 
 | Field | Value |
 |-------|-------|
-| Build number | **30** |
-| EAS build | https://expo.dev/accounts/duhitsrandy/projects/meet-me-halfway/builds/82fe5c5f-64d5-4e93-9b89-43e60c3a010b |
-| IPA | https://expo.dev/artifacts/eas/X-HA8NeNPYrmyx3a1AUDQEnT0dKTz41zNuXM4iFbkqI.ipa |
-| EAS submission | https://expo.dev/accounts/duhitsrandy/projects/meet-me-halfway/submissions/889c3121-6756-4e27-abe1-f7dd59b3000c |
+| Build number | **31** (auth UX fix; supersedes 30 for TestFlight) |
+| EAS build | https://expo.dev/accounts/duhitsrandy/projects/meet-me-halfway/builds/0a10ec74-5c2b-402b-8a15-1207e8c8369e |
+| IPA | https://expo.dev/artifacts/eas/MU9ULA5RBjl4fNvK7MzIkqqvQ0hb76wq0Asz6IzO_8o.ipa |
+| EAS submission | https://expo.dev/accounts/duhitsrandy/projects/meet-me-halfway/submissions/7b795a83-6cb0-4963-823a-eed0cf69d226 |
 | TestFlight | https://appstoreconnect.apple.com/apps/6772851211/testflight/ios |
-| TestFlight processing | Scheduled 2026-07-23 — confirm build **30** appears in TestFlight, then install on device |
+| TestFlight processing | **WAITING** — submission `IN_QUEUE` as of 2026-07-29; confirm build **31** appears before device QA |
 
 ---
 
