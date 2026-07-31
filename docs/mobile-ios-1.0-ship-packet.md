@@ -44,12 +44,12 @@ Record build number / EAS URL here when done:
 
 | Field | Value |
 |-------|-------|
-| Build number | **31** (auth UX fix; supersedes 30 for TestFlight) |
-| EAS build | https://expo.dev/accounts/duhitsrandy/projects/meet-me-halfway/builds/0a10ec74-5c2b-402b-8a15-1207e8c8369e |
-| IPA | https://expo.dev/artifacts/eas/MU9ULA5RBjl4fNvK7MzIkqqvQ0hb76wq0Asz6IzO_8o.ipa |
-| EAS submission | https://expo.dev/accounts/duhitsrandy/projects/meet-me-halfway/submissions/7b795a83-6cb0-4963-823a-eed0cf69d226 |
+| Build number | **32** (signup legal / missing_requirements fix; supersedes 31) |
+| EAS build | https://expo.dev/accounts/duhitsrandy/projects/meet-me-halfway/builds/eb228e51-a26f-452a-89f8-7bb5424bf486 |
+| IPA | _(see EAS build page)_ |
+| EAS submission | https://expo.dev/accounts/duhitsrandy/projects/meet-me-halfway/submissions/39be24b1-a623-49a4-9ce1-d9d9b09a2eea |
 | TestFlight | https://appstoreconnect.apple.com/apps/6772851211/testflight/ios |
-| TestFlight processing | **Uploaded to ASC** (submission FINISHED 2026-07-29) — wait for Apple processing email, then install build **31** |
+| TestFlight processing | **Uploaded to ASC** (submission FINISHED 2026-07-30) — wait for Apple processing, then install build **32** |
 
 ---
 
