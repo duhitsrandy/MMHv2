@@ -20,20 +20,24 @@ import {
   getClerkError,
   isAlreadyVerifiedError,
   isIdentifierExistsError,
+  isUnknownParamError,
 } from "@/src/lib/clerkErrors";
 
 type Stage = "credentials" | "verify" | "profile";
+
+type SignUpUpdateParams = {
+  legalAccepted?: boolean;
+  firstName?: string;
+  lastName?: string;
+  username?: string;
+};
 
 type SignUpLike = {
   status: string | null;
   createdSessionId: string | null;
   missingFields?: string[] | null;
   unverifiedFields?: string[] | null;
-  update?: (params: {
-    legalAccepted?: boolean;
-    firstName?: string;
-    lastName?: string;
-  }) => Promise<SignUpLike>;
+  update?: (params: SignUpUpdateParams) => Promise<SignUpLike>;
 };
 
 function fieldLabel(field: string): string {
@@ -57,6 +61,9 @@ function fieldLabel(field: string): string {
   }
 }
 
+const NAME_DISABLED_HINT =
+  "Name fields are required by your Clerk settings but Name is disabled for API updates. In Clerk Dashboard → User & authentication → Personal information, enable First and last name (or turn off the name requirement).";
+
 export default function SignUpScreen() {
   const { signUp, setActive, isLoaded } = useSignUp();
   const router = useRouter();
@@ -75,6 +82,14 @@ export default function SignUpScreen() {
   const [loading, setLoading] = useState(false);
   const [info, setInfo] = useState("");
   const [pendingMissing, setPendingMissing] = useState<string[]>([]);
+  /** Fields Clerk rejected as unknown for this instance (e.g. name disabled). */
+  const blockedFieldsRef = useRef<string[]>([]);
+
+  const markBlocked = (fields: string[]) => {
+    blockedFieldsRef.current = Array.from(
+      new Set([...blockedFieldsRef.current, ...fields])
+    );
+  };
 
   const activateSession = async (sessionId: string | null | undefined) => {
     if (!sessionId || !setActive) return false;
@@ -83,29 +98,72 @@ export default function SignUpScreen() {
     return true;
   };
 
+  const safeUpdate = async (
+    resource: SignUpLike,
+    params: SignUpUpdateParams
+  ): Promise<SignUpLike> => {
+    if (!resource.update) return resource;
+    // Never send empty update objects.
+    if (Object.keys(params).length === 0) return resource;
+    try {
+      return await resource.update(params);
+    } catch (err: unknown) {
+      const { code, message } = getClerkError(err);
+      if (!isUnknownParamError(code, message)) throw err;
+
+      const blocked: string[] = [];
+      if (params.firstName !== undefined) blocked.push("first_name");
+      if (params.lastName !== undefined) blocked.push("last_name");
+      if (params.username !== undefined) blocked.push("username");
+      if (params.legalAccepted !== undefined) blocked.push("legal_accepted");
+      markBlocked(blocked);
+
+      // Retry without the rejected name/username params; keep legal if present.
+      const retry: SignUpUpdateParams = {};
+      if (
+        params.legalAccepted !== undefined &&
+        !blockedFieldsRef.current.includes("legal_accepted")
+      ) {
+        retry.legalAccepted = params.legalAccepted;
+      }
+      if (Object.keys(retry).length === 0) {
+        // Nothing safe to retry; surface the Clerk config problem.
+        throw err;
+      }
+      return await resource.update(retry);
+    }
+  };
+
   /**
-   * After email verify (or mid-flow), satisfy remaining Clerk Dashboard requirements
-   * such as legal_accepted / first_name / last_name so status can become complete.
+   * Satisfy remaining Clerk requirements without sending disabled params.
+   * Critical: do not bundle firstName with legalAccepted — a rejected name
+   * param aborts the whole update and leaves signup incomplete.
    */
   const fulfillMissingRequirements = async (
     resource: SignUpLike
   ): Promise<SignUpLike> => {
     let current = resource;
-    const missing = [...(current.missingFields ?? [])];
+    const missing = [...(current.missingFields ?? [])].filter(
+      (f) => !blockedFieldsRef.current.includes(f)
+    );
 
-    if (missing.includes("legal_accepted") && current.update) {
-      current = await current.update({ legalAccepted: true });
+    if (missing.includes("legal_accepted")) {
+      current = await safeUpdate(current, { legalAccepted: true });
     }
 
-    const stillMissing = [...(current.missingFields ?? [])];
-    const needsName =
-      stillMissing.includes("first_name") || stillMissing.includes("last_name");
+    const stillMissing = [...(current.missingFields ?? [])].filter(
+      (f) => !blockedFieldsRef.current.includes(f)
+    );
 
-    if (needsName && firstName.trim() && lastName.trim() && current.update) {
-      current = await current.update({
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-      });
+    const nameUpdate: SignUpUpdateParams = {};
+    if (stillMissing.includes("first_name") && firstName.trim()) {
+      nameUpdate.firstName = firstName.trim();
+    }
+    if (stillMissing.includes("last_name") && lastName.trim()) {
+      nameUpdate.lastName = lastName.trim();
+    }
+    if (Object.keys(nameUpdate).length > 0) {
+      current = await safeUpdate(current, nameUpdate);
     }
 
     return current;
@@ -123,12 +181,12 @@ export default function SignUpScreen() {
 
     if (await finishIfComplete(current)) return;
 
-    // Refresh missing list after legal auto-accept attempt.
     current = await fulfillMissingRequirements(current);
     if (await finishIfComplete(current)) return;
 
     const missing = [...(current.missingFields ?? [])];
     const unverified = [...(current.unverifiedFields ?? [])];
+    const actionable = missing.filter((f) => !blockedFieldsRef.current.includes(f));
 
     if (unverified.includes("email_address")) {
       setStage("verify");
@@ -136,24 +194,40 @@ export default function SignUpScreen() {
       return;
     }
 
+    const nameBlocked =
+      (missing.includes("first_name") || missing.includes("last_name")) &&
+      (blockedFieldsRef.current.includes("first_name") ||
+        blockedFieldsRef.current.includes("last_name"));
+
+    if (nameBlocked) {
+      setPendingMissing(missing);
+      setError(NAME_DISABLED_HINT);
+      return;
+    }
+
     const needsProfile =
-      missing.includes("first_name") ||
-      missing.includes("last_name") ||
-      missing.includes("username") ||
-      missing.includes("phone_number");
+      actionable.includes("first_name") ||
+      actionable.includes("last_name") ||
+      actionable.includes("username");
 
     if (needsProfile) {
-      setPendingMissing(missing);
+      setPendingMissing(actionable);
       setStage("profile");
       setInfo("A few more details are required to finish creating your account.");
       return;
     }
 
+    if (actionable.length > 0) {
+      setPendingMissing(actionable);
+      setError(
+        `Still needed: ${actionable.map(fieldLabel).join(", ")}. Check Clerk User & authentication settings.`
+      );
+      return;
+    }
+
     if (missing.length > 0) {
       setPendingMissing(missing);
-      setError(
-        `Still needed: ${missing.map(fieldLabel).join(", ")}. Update your Clerk sign-up settings or complete these fields.`
-      );
+      setError(NAME_DISABLED_HINT);
       return;
     }
 
@@ -184,8 +258,8 @@ export default function SignUpScreen() {
         signUp.status === "missing_requirements" &&
         signUp.unverifiedFields?.includes("email_address")
       ) {
-        if (signUp.missingFields?.includes("legal_accepted") && signUp.update) {
-          await signUp.update({ legalAccepted: true });
+        if (signUp.missingFields?.includes("legal_accepted")) {
+          await safeUpdate(signUp as SignUpLike, { legalAccepted: true });
         }
         await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
         setStage("verify");
@@ -193,23 +267,25 @@ export default function SignUpScreen() {
         return;
       }
 
+      // Do not send firstName/lastName here — many Clerk instances have Name disabled
+      // and reject those params with form_param_unknown.
       const created = await signUp.create({
         emailAddress: trimmedEmail,
         password,
         legalAccepted: true,
-        ...(firstName.trim() ? { firstName: firstName.trim() } : {}),
-        ...(lastName.trim() ? { lastName: lastName.trim() } : {}),
       });
 
-      // If Clerk still wants legal after create, patch immediately.
       let current: SignUpLike = created;
-      if (current.missingFields?.includes("legal_accepted") && signUp.update) {
-        current = await signUp.update({ legalAccepted: true });
+      if (current.missingFields?.includes("legal_accepted")) {
+        current = await safeUpdate(signUp as SignUpLike, { legalAccepted: true });
       }
 
       if (await finishIfComplete(current)) return;
 
-      if (current.unverifiedFields?.includes("email_address") || current.status === "missing_requirements") {
+      if (
+        current.unverifiedFields?.includes("email_address") ||
+        current.status === "missing_requirements"
+      ) {
         await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
         setStage("verify");
         setInfo("Check your email for a verification code.");
@@ -221,6 +297,10 @@ export default function SignUpScreen() {
       const { code, message } = getClerkError(err);
       if (isIdentifierExistsError(code, message)) {
         setError("An account with this email already exists. Sign in instead.");
+        return;
+      }
+      if (isUnknownParamError(code, message) && message.toLowerCase().includes("first_name")) {
+        setError(NAME_DISABLED_HINT);
         return;
       }
       setError(message || "Sign up failed. Please try again.");
@@ -262,9 +342,12 @@ export default function SignUpScreen() {
   };
 
   const handleProfileContinue = async () => {
-    if (!isLoaded || !signUp?.update) return;
-    if (!firstName.trim() || !lastName.trim()) {
-      setError("Enter your first and last name.");
+    if (!isLoaded || !signUp) return;
+
+    const needsFirst = pendingMissing.includes("first_name");
+    const needsLast = pendingMissing.includes("last_name");
+    if ((needsFirst && !firstName.trim()) || (needsLast && !lastName.trim())) {
+      setError("Enter the required name fields.");
       return;
     }
 
@@ -273,14 +356,42 @@ export default function SignUpScreen() {
     setLoading(true);
     Keyboard.dismiss();
     try {
-      const updated = await signUp.update({
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        legalAccepted: true,
-      });
-      await routeAfterSignUpStep(updated as SignUpLike);
+      // Update legal separately from name so a rejected name param cannot
+      // block terms acceptance / session completion.
+      let current: SignUpLike = signUp as SignUpLike;
+      if (
+        pendingMissing.includes("legal_accepted") ||
+        current.missingFields?.includes("legal_accepted")
+      ) {
+        current = await safeUpdate(current, { legalAccepted: true });
+        if (await finishIfComplete(current)) return;
+      }
+
+      const nameUpdate: SignUpUpdateParams = {};
+      if (needsFirst && firstName.trim()) nameUpdate.firstName = firstName.trim();
+      if (needsLast && lastName.trim()) nameUpdate.lastName = lastName.trim();
+
+      if (Object.keys(nameUpdate).length > 0) {
+        try {
+          current = await safeUpdate(current, nameUpdate);
+        } catch (err: unknown) {
+          const { code, message } = getClerkError(err);
+          if (isUnknownParamError(code, message)) {
+            markBlocked(["first_name", "last_name"]);
+            setError(NAME_DISABLED_HINT);
+            return;
+          }
+          throw err;
+        }
+      }
+
+      await routeAfterSignUpStep(current);
     } catch (err: unknown) {
-      const { message } = getClerkError(err);
+      const { code, message } = getClerkError(err);
+      if (isUnknownParamError(code, message)) {
+        setError(NAME_DISABLED_HINT);
+        return;
+      }
       setError(message || "Could not save profile details. Try again.");
     } finally {
       setLoading(false);
@@ -374,6 +485,9 @@ export default function SignUpScreen() {
   }
 
   if (stage === "profile") {
+    const showFirst = pendingMissing.includes("first_name");
+    const showLast = pendingMissing.includes("last_name");
+
     return (
       <AuthScreenShell>
         <Text style={styles.title}>Almost done</Text>
@@ -383,32 +497,36 @@ export default function SignUpScreen() {
             : "Add your name to finish creating your account."}
         </Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="First name"
-          placeholderTextColor="#9ca3af"
-          autoCapitalize="words"
-          textContentType="givenName"
-          value={firstName}
-          onChangeText={setFirstName}
-          editable={!loading}
-          returnKeyType="next"
-          blurOnSubmit={false}
-          onSubmitEditing={() => lastNameRef.current?.focus()}
-        />
-        <TextInput
-          ref={lastNameRef}
-          style={styles.input}
-          placeholder="Last name"
-          placeholderTextColor="#9ca3af"
-          autoCapitalize="words"
-          textContentType="familyName"
-          value={lastName}
-          onChangeText={setLastName}
-          editable={!loading}
-          returnKeyType="done"
-          onSubmitEditing={() => void handleProfileContinue()}
-        />
+        {showFirst ? (
+          <TextInput
+            style={styles.input}
+            placeholder="First name"
+            placeholderTextColor="#9ca3af"
+            autoCapitalize="words"
+            textContentType="givenName"
+            value={firstName}
+            onChangeText={setFirstName}
+            editable={!loading}
+            returnKeyType="next"
+            blurOnSubmit={false}
+            onSubmitEditing={() => lastNameRef.current?.focus()}
+          />
+        ) : null}
+        {showLast ? (
+          <TextInput
+            ref={lastNameRef}
+            style={styles.input}
+            placeholder="Last name"
+            placeholderTextColor="#9ca3af"
+            autoCapitalize="words"
+            textContentType="familyName"
+            value={lastName}
+            onChangeText={setLastName}
+            editable={!loading}
+            returnKeyType="done"
+            onSubmitEditing={() => void handleProfileContinue()}
+          />
+        ) : null}
 
         {info ? <Text style={styles.info}>{info}</Text> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -475,14 +593,19 @@ export default function SignUpScreen() {
         accessibilityRole="checkbox"
         accessibilityState={{ checked: acceptedLegal }}
       >
-        <ViewBox checked={acceptedLegal} />
+        <Text style={[styles.checkbox, acceptedLegal && styles.checkboxChecked]}>
+          {acceptedLegal ? "✓" : ""}
+        </Text>
         <Text style={styles.legalText}>
           I agree to the{" "}
           <Text style={styles.legalLink} onPress={() => void Linking.openURL(TERMS_URL)}>
             Terms of Service
           </Text>{" "}
           and{" "}
-          <Text style={styles.legalLink} onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}>
+          <Text
+            style={styles.legalLink}
+            onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}
+          >
             Privacy Policy
           </Text>
           .
@@ -518,14 +641,6 @@ export default function SignUpScreen() {
         <Text style={styles.dismissKeyboardText}>Dismiss keyboard</Text>
       </TouchableOpacity>
     </AuthScreenShell>
-  );
-}
-
-function ViewBox({ checked }: { checked: boolean }) {
-  return (
-    <Text style={[styles.checkbox, checked && styles.checkboxChecked]}>
-      {checked ? "✓" : ""}
-    </Text>
   );
 }
 

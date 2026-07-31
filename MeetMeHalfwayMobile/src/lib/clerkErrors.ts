@@ -45,3 +45,13 @@ export function isIdentifierNotFoundError(code: string, message: string): boolea
     lower.includes("not found")
   );
 }
+
+/** Clerk rejects params that are not enabled in User & authentication settings. */
+export function isUnknownParamError(code: string, message: string): boolean {
+  const lower = message.toLowerCase();
+  return (
+    code === "form_param_unknown" ||
+    lower.includes("is not a valid parameter") ||
+    lower.includes("is unknown")
+  );
+}
