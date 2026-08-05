@@ -69,6 +69,7 @@ export default function SignUpScreen() {
   const router = useRouter();
   const passwordRef = useRef<TextInputType>(null);
   const lastNameRef = useRef<TextInputType>(null);
+  const usernameRef = useRef<TextInputType>(null);
   const codeRef = useRef<TextInputType>(null);
 
   const [stage, setStage] = useState<Stage>("credentials");
@@ -76,6 +77,7 @@ export default function SignUpScreen() {
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [username, setUsername] = useState("");
   const [acceptedLegal, setAcceptedLegal] = useState(false);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -155,15 +157,18 @@ export default function SignUpScreen() {
       (f) => !blockedFieldsRef.current.includes(f)
     );
 
-    const nameUpdate: SignUpUpdateParams = {};
+    const profileUpdate: SignUpUpdateParams = {};
     if (stillMissing.includes("first_name") && firstName.trim()) {
-      nameUpdate.firstName = firstName.trim();
+      profileUpdate.firstName = firstName.trim();
     }
     if (stillMissing.includes("last_name") && lastName.trim()) {
-      nameUpdate.lastName = lastName.trim();
+      profileUpdate.lastName = lastName.trim();
     }
-    if (Object.keys(nameUpdate).length > 0) {
-      current = await safeUpdate(current, nameUpdate);
+    if (stillMissing.includes("username") && username.trim()) {
+      profileUpdate.username = username.trim();
+    }
+    if (Object.keys(profileUpdate).length > 0) {
+      current = await safeUpdate(current, profileUpdate);
     }
 
     return current;
@@ -213,7 +218,7 @@ export default function SignUpScreen() {
     if (needsProfile) {
       setPendingMissing(actionable);
       setStage("profile");
-      setInfo("A few more details are required to finish creating your account.");
+      setInfo("");
       return;
     }
 
@@ -346,8 +351,17 @@ export default function SignUpScreen() {
 
     const needsFirst = pendingMissing.includes("first_name");
     const needsLast = pendingMissing.includes("last_name");
-    if ((needsFirst && !firstName.trim()) || (needsLast && !lastName.trim())) {
-      setError("Enter the required name fields.");
+    const needsUsername = pendingMissing.includes("username");
+    if (needsFirst && !firstName.trim()) {
+      setError("Enter your first name.");
+      return;
+    }
+    if (needsLast && !lastName.trim()) {
+      setError("Enter your last name.");
+      return;
+    }
+    if (needsUsername && !username.trim()) {
+      setError("Enter a username.");
       return;
     }
 
@@ -356,8 +370,8 @@ export default function SignUpScreen() {
     setLoading(true);
     Keyboard.dismiss();
     try {
-      // Update legal separately from name so a rejected name param cannot
-      // block terms acceptance / session completion.
+      // Update legal separately from profile fields so a rejected name/username
+      // param cannot block terms acceptance / session completion.
       let current: SignUpLike = signUp as SignUpLike;
       if (
         pendingMissing.includes("legal_accepted") ||
@@ -367,16 +381,24 @@ export default function SignUpScreen() {
         if (await finishIfComplete(current)) return;
       }
 
-      const nameUpdate: SignUpUpdateParams = {};
-      if (needsFirst && firstName.trim()) nameUpdate.firstName = firstName.trim();
-      if (needsLast && lastName.trim()) nameUpdate.lastName = lastName.trim();
+      const profileUpdate: SignUpUpdateParams = {};
+      if (needsFirst && firstName.trim()) profileUpdate.firstName = firstName.trim();
+      if (needsLast && lastName.trim()) profileUpdate.lastName = lastName.trim();
+      if (needsUsername && username.trim()) profileUpdate.username = username.trim();
 
-      if (Object.keys(nameUpdate).length > 0) {
+      if (Object.keys(profileUpdate).length > 0) {
         try {
-          current = await safeUpdate(current, nameUpdate);
+          current = await safeUpdate(current, profileUpdate);
         } catch (err: unknown) {
           const { code, message } = getClerkError(err);
           if (isUnknownParamError(code, message)) {
+            if (message.toLowerCase().includes("username")) {
+              markBlocked(["username"]);
+              setError(
+                "Username is required by Clerk but not enabled for updates. In Clerk Dashboard → User & authentication, enable Username — or turn off the username requirement."
+              );
+              return;
+            }
             markBlocked(["first_name", "last_name"]);
             setError(NAME_DISABLED_HINT);
             return;
@@ -389,7 +411,11 @@ export default function SignUpScreen() {
     } catch (err: unknown) {
       const { code, message } = getClerkError(err);
       if (isUnknownParamError(code, message)) {
-        setError(NAME_DISABLED_HINT);
+        setError(
+          message.toLowerCase().includes("username")
+            ? "Username is required by Clerk but not enabled for updates. Enable Username in the Clerk Dashboard, or turn off that requirement."
+            : NAME_DISABLED_HINT
+        );
         return;
       }
       setError(message || "Could not save profile details. Try again.");
@@ -487,6 +513,7 @@ export default function SignUpScreen() {
   if (stage === "profile") {
     const showFirst = pendingMissing.includes("first_name");
     const showLast = pendingMissing.includes("last_name");
+    const showUsername = pendingMissing.includes("username");
 
     return (
       <AuthScreenShell>
@@ -494,7 +521,7 @@ export default function SignUpScreen() {
         <Text style={styles.subtitle}>
           {pendingMissing.length
             ? `Required: ${pendingMissing.map(fieldLabel).join(", ")}.`
-            : "Add your name to finish creating your account."}
+            : "Complete the remaining fields to create your account."}
         </Text>
 
         {showFirst ? (
@@ -509,7 +536,13 @@ export default function SignUpScreen() {
             editable={!loading}
             returnKeyType="next"
             blurOnSubmit={false}
-            onSubmitEditing={() => lastNameRef.current?.focus()}
+            onSubmitEditing={() =>
+              showLast
+                ? lastNameRef.current?.focus()
+                : showUsername
+                  ? usernameRef.current?.focus()
+                  : void handleProfileContinue()
+            }
           />
         ) : null}
         {showLast ? (
@@ -522,6 +555,26 @@ export default function SignUpScreen() {
             textContentType="familyName"
             value={lastName}
             onChangeText={setLastName}
+            editable={!loading}
+            returnKeyType={showUsername ? "next" : "done"}
+            blurOnSubmit={!showUsername}
+            onSubmitEditing={() =>
+              showUsername ? usernameRef.current?.focus() : void handleProfileContinue()
+            }
+          />
+        ) : null}
+        {showUsername ? (
+          <TextInput
+            ref={usernameRef}
+            style={styles.input}
+            placeholder="Username"
+            placeholderTextColor="#9ca3af"
+            autoCapitalize="none"
+            autoCorrect={false}
+            textContentType="username"
+            autoComplete="username"
+            value={username}
+            onChangeText={setUsername}
             editable={!loading}
             returnKeyType="done"
             onSubmitEditing={() => void handleProfileContinue()}
